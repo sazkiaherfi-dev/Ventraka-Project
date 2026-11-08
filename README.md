@@ -36,7 +36,7 @@ Karena aplikasi ini menggunakan Native PHP dan MySQL, ikuti langkah-langkah beri
 1. **Clone atau Unduh Repository**
    Buka terminal dan jalankan perintah berikut, atau unduh sebagai ZIP:
    ```bash
-   git clone [link-repository-github-kalian]
+   git clone https://github.com/sazkiaherfi-dev/Ventraka-Project.git
    ```
 
 2. **Pindahkan ke Folder Server Lokal**
@@ -62,8 +62,8 @@ Proyek ini disusun dan dikembangkan oleh:
 
 | Nama Lengkap | NIM | Peran & Tugas yang Dikerjakan |
 | :--- | :--- | :--- |
-| **Shakila Rafifah Isda Putri** | `2510101018` | *(tugas: Front-end developer, UI/UX, Quality Assurance )* |
-| **Sazkia Herfi Sakinah** | `2510101033` | *(tugas: Back-end developer, PHP Logic,perancangan database, CRUD Produk)* |
+| **Shakila Rafifah Isda Putri** | `2510101018` | * Front-end developer, UI/UX, Quality Assurance * |
+| **Sazkia Herfi Sakinah** | `2510101033` | * Back-end developer, PHP Logic, perancangan database * |
 
 ---
 *Dibuat untuk memenuhi tugas mata kuliah Sistem Pemrograman Web*  

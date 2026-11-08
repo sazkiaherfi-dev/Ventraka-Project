@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VENTRAKA | Checkout</title>
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+  <body class="checkout-page">
+    <header class="checkout-header">
+      <div class="checkout-brand">
+        <span class="brand-mark">V</span>
+        <span class="brand-text">VENTRAKA</span>
+      </div>
+      <div class="checkout-meta">Keranjang (2) • Sazkia</div>
+    </header>
+
+    <div class="checkout-progress" aria-label="Tahap checkout">
+      <span>1. Keranjang</span>
+      <span class="active">2. Pengiriman</span>
+      <span>3. Konfirmasi</span>
+    </div>
+
+    <main class="checkout-shell">
+      <section class="checkout-form-panel">
+        <div class="section-box">
+          <h2>Data Pengiriman</h2>
+
+          <div class="field-group">
+            <label for="full-name">Nama Lengkap</label>
+            <input id="full-name" type="text" value="Sazkia Nurul" readonly />
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="email">Email</label>
+              <input id="email" type="email" value="sazkia@example.com" readonly />
+            </div>
+
+            <div class="field-group">
+              <label for="phone">No HP</label>
+              <input id="phone" type="text" value="0812-3456-7890" readonly />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="address">Alamat</label>
+            <textarea id="address" rows="4">Jl. Merdeka No. 45, Kebayoran Baru, Jakarta Selatan, 12110</textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="courier">Kurir</label>
+            <select id="courier">
+              <option>Ventraka Express (2-3 hari) - Rp20.000</option>
+              <option>JNE Regular (3-5 hari) - Rp15.000</option>
+              <option>SiCepat (1-2 hari) - Rp25.000</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <h2>Metode Pembayaran</h2>
+          <div class="payment-options">
+            <button class="payment-option selected" type="button">
+              <span class="payment-name">Virtual Account</span>
+              <span class="payment-meta">Transfer bank otomatis</span>
+            </button>
+            <button class="payment-option" type="button">
+              <span class="payment-name">E-Wallet</span>
+              <span class="payment-meta">QRIS, GoPay, OVO</span>
+            </button>
+            <button class="payment-option" type="button">
+              <span class="payment-name">COD</span>
+              <span class="payment-meta">Bayar di tempat</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="checkout-summary-panel">
+        <div class="summary-box">
+          <h2>Ringkasan Pesanan</h2>
+
+          <div class="order-items">
+            <div class="order-item">
+              <div class="mini-thumb">IMG</div>
+              <div class="item-detail">
+                <h3>Kemeja Casual Ventraka</h3>
+                <p>1x • Rp150.000</p>
+              </div>
+              <strong>Rp150.000</strong>
+            </div>
+
+            <div class="order-item">
+              <div class="mini-thumb">IMG</div>
+              <div class="item-detail">
+                <h3>Tas Backpack Unisex</h3>
+                <p>1x • Rp250.000</p>
+              </div>
+              <strong>Rp250.000</strong>
+            </div>
+          </div>
+
+          <div class="promo-box">
+            <label for="promo-code">Kode Promo</label>
+            <div class="promo-row">
+              <input id="promo-code" type="text" value="VENTRAKA2026" />
+              <button type="button">Gunakan</button>
+            </div>
+            <p class="promo-note">Diskon aktif: 15%</p>
+          </div>
+
+          <div class="summary-total">
+            <div class="total-row">
+              <span>Subtotal</span>
+              <span>Rp400.000</span>
+            </div>
+            <div class="total-row">
+              <span>Ongkos Kirim</span>
+              <span>Rp20.000</span>
+            </div>
+            <div class="total-row discounted">
+              <span>Diskon</span>
+              <span>-Rp60.000</span>
+            </div>
+          </div>
+
+          <div class="final-total">
+            <span>Total Bayar</span>
+            <strong>Rp360.000</strong>
+          </div>
+
+          <button class="pay-button" type="button">BUAT PESANAN (PAY NOW)</button>
+          <p class="secure-info">Transaksi aman dengan enkripsi SSL</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="checkout-footer">
+      © 2026 Ventraka E-Commerce System
+    </footer>
+
+    <script src="../JS/script.js"></script>
+  </body>
+</html>

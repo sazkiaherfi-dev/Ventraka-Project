@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VENTRAKA | Admin Panel</title>
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+  <body class="admin-page">
+    <aside class="admin-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">V</div>
+        <div>
+          <h2>VENTRAKA</h2>
+          <p>Commerce & Marketing</p>
+        </div>
+      </div>
+
+      <div class="admin-profile">
+        <div class="admin-avatar">A</div>
+        <div>
+          <h3>Amelia Admin</h3>
+          <span>Administrator</span>
+        </div>
+      </div>
+
+      <nav class="admin-menu" aria-label="Menu admin">
+        <p class="menu-title">Navigasi</p>
+        <ul>
+          <li><a href="#">Dashboard Utama</a></li>
+          <li class="menu-active"><a href="#">Pengelolaan Produk</a></li>
+          <li><a href="#">Pesanan Masuk</a></li>
+          <li><a href="#">Kampanye Promosi</a></li>
+          <li><a href="#">Data Pelanggan</a></li>
+          <li><a href="#">Laporan Penjualan</a></li>
+          <li><a href="#">Pengaturan</a></li>
+        </ul>
+      </nav>
+
+      <button class="logout-btn" type="button">Logout</button>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <p class="topbar-label">Panel Administrator</p>
+          <h1>Inventaris Produk</h1>
+        </div>
+        <span class="session-status">Sesi Aktif</span>
+      </header>
+
+      <section class="inventory-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Inventaris Produk</h2>
+            <p>Kelola katalog dan stok produk secara terstruktur.</p>
+          </div>
+          <button class="primary-btn" type="button">+ Tambah Produk</button>
+        </div>
+
+        <div class="toolbar">
+          <input type="search" placeholder="Cari produk..." />
+          <select aria-label="Filter kategori">
+            <option>Semua Kategori</option>
+            <option>Pakaian</option>
+            <option>Sepatu</option>
+            <option>Aksesoris</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Gambar</th>
+                <th>Nama</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Stok</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>PRD-001</td>
+                <td><div class="table-thumb">IMG</div></td>
+                <td>Kemeja Casual Ventraka</td>
+                <td>Pakaian</td>
+                <td>Rp150.000</td>
+                <td>12 pcs</td>
+                <td>
+                  <button class="mini-btn edit-btn" type="button">Edit</button>
+                  <button class="mini-btn delete-btn" type="button">Hapus</button>
+                </td>
+              </tr>
+              <tr>
+                <td>PRD-002</td>
+                <td><div class="table-thumb">IMG</div></td>
+                <td>Tas Backpack Unisex</td>
+                <td>Aksesoris</td>
+                <td>Rp250.000</td>
+                <td>8 pcs</td>
+                <td>
+                  <button class="mini-btn edit-btn" type="button">Edit</button>
+                  <button class="mini-btn delete-btn" type="button">Hapus</button>
+                </td>
+              </tr>
+              <tr>
+                <td>PRD-003</td>
+                <td><div class="table-thumb">IMG</div></td>
+                <td>Sepatu Sneaker Modern</td>
+                <td>Sepatu</td>
+                <td>Rp350.000</td>
+                <td>6 pcs</td>
+                <td>
+                  <button class="mini-btn edit-btn" type="button">Edit</button>
+                  <button class="mini-btn delete-btn" type="button">Hapus</button>
+                </td>
+              </tr>
+              <tr>
+                <td>PRD-004</td>
+                <td><div class="table-thumb">IMG</div></td>
+                <td>Jaket Hoodie Denim</td>
+                <td>Pakaian</td>
+                <td>Rp200.000</td>
+                <td>15 pcs</td>
+                <td>
+                  <button class="mini-btn edit-btn" type="button">Edit</button>
+                  <button class="mini-btn delete-btn" type="button">Hapus</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="../JS/script.js"></script>
+  </body>
+</html>

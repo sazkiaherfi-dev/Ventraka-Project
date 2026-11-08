@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VENTRAKA | Katalog Produk</title>
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+  <body class="home-page">
+    <header class="home-header">
+      <div class="home-brand">
+        <span class="brand-mark">V</span>
+        <span class="brand-text">VENTRAKA</span>
+      </div>
+
+      <div class="home-search">
+        <input type="text" placeholder="Cari produk, kategori, atau promo..." />
+      </div>
+
+      <nav class="home-nav" aria-label="Navigasi utama">
+        <button class="nav-btn nav-btn-primary">Katalog</button>
+        <button class="nav-btn nav-btn-cart" type="button">
+          Keranjang <span id="cart-count">2</span>
+        </button>
+        <button class="nav-btn">Akun Saya</button>
+      </nav>
+    </header>
+
+    <main class="home-main">
+      <section class="promo-banner" aria-label="Promo banner">
+        <div class="promo-copy">
+          <p class="promo-kicker">Promo Spesial Hari Ini</p>
+          <h1>Diskon 50% untuk Koleksi Fashion Terbaru</h1>
+          <p class="promo-detail">
+            Gunakan kode <strong>VENTRAKA2026</strong> dan nikmati potongan hingga
+            15% + gratis ongkir untuk pembelian di atas Rp200.000.
+          </p>
+          <button class="promo-button">Klaim Promo</button>
+        </div>
+        <div class="promo-visual" aria-hidden="true">
+          <div class="promo-circle"></div>
+        </div>
+      </section>
+
+      <section class="category-bar" aria-label="Filter kategori">
+        <div class="category-row">
+          <span class="category-label">Kategori</span>
+          <button class="category-pill active">Semua</button>
+          <button class="category-pill">Pakaian</button>
+          <button class="category-pill">Sepatu</button>
+          <button class="category-pill">Aksesoris</button>
+          <button class="category-pill">Promo</button>
+        </div>
+        <div class="sort-box">
+          <label for="sort-select">Urutkan</label>
+          <select id="sort-select">
+            <option>Terpopuler</option>
+            <option>Harga Terendah</option>
+            <option>Diskon Terbesar</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="catalog-section">
+        <div class="catalog-header">
+          <h2>Katalog Produk</h2>
+          <span>24 produk tersedia</span>
+        </div>
+
+        <div class="product-grid">
+          <article class="product-card">
+            <span class="product-badge badge-discount">-15%</span>
+            <div class="product-image">Gambar Produk</div>
+            <div class="product-body">
+              <h3>Kemeja Casual Ventraka</h3>
+              <div class="rating-row">
+                <span>★ 4.8</span>
+                <small>(120 ulasan)</small>
+              </div>
+              <div class="price-row">
+                <span class="price-old">Rp175.000</span>
+                <span class="price-new">Rp150.000</span>
+              </div>
+              <p class="stock-status">Stok tersedia</p>
+              <button class="add-to-cart-btn" type="button">+ Tambah ke Keranjang</button>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <span class="product-badge badge-seller">Best Seller</span>
+            <div class="product-image">Gambar Produk</div>
+            <div class="product-body">
+              <h3>Tas Backpack Unisex</h3>
+              <div class="rating-row">
+                <span>★ 4.9</span>
+                <small>(85 ulasan)</small>
+              </div>
+              <div class="price-row">
+                <span class="price-new">Rp250.000</span>
+              </div>
+              <p class="stock-status">Stok tersedia</p>
+              <button class="add-to-cart-btn" type="button">+ Tambah ke Keranjang</button>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <span class="product-badge badge-promo">Promo</span>
+            <div class="product-image">Gambar Produk</div>
+            <div class="product-body">
+              <h3>Sepatu Sneaker Modern</h3>
+              <div class="rating-row">
+                <span>★ 4.7</span>
+                <small>(64 ulasan)</small>
+              </div>
+              <div class="price-row">
+                <span class="price-old">Rp400.000</span>
+                <span class="price-new">Rp350.000</span>
+              </div>
+              <p class="stock-status">Stok tersedia</p>
+              <button class="add-to-cart-btn" type="button">+ Tambah ke Keranjang</button>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <span class="product-badge badge-new">New</span>
+            <div class="product-image">Gambar Produk</div>
+            <div class="product-body">
+              <h3>Jaket Hoodie Denim</h3>
+              <div class="rating-row">
+                <span>★ 4.9</span>
+                <small>(42 ulasan)</small>
+              </div>
+              <div class="price-row">
+                <span class="price-new">Rp200.000</span>
+              </div>
+              <p class="stock-status">Stok tersedia</p>
+              <button class="add-to-cart-btn" type="button">+ Tambah ke Keranjang</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="pagination" aria-label="Navigasi halaman">
+          <a href="#">Prev</a>
+          <a href="#" class="page-active">1</a>
+          <a href="#">2</a>
+          <a href="#">3</a>
+          <a href="#">Next</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <p>VENTRAKA - Integrated E-Commerce & Digital Marketing Platform</p>
+      <p>CS@ventraka.id | 0812-3456-7890</p>
+    </footer>
+
+    <script src="../JS/script.js"></script>
+  </body>
+</html>

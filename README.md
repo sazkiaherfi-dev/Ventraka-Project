@@ -44,38 +44,17 @@ Karena aplikasi ini menggunakan Native PHP dan MySQL, ikuti langkah-langkah beri
    * Jika menggunakan **XAMPP**: Pindahkan ke `C:/xampp/htdocs/`
    * Jika menggunakan **Laragon**: Pindahkan ke `C:/laragon/www/`
 
-3. **Konfigurasi Database (MySQL/MariaDB)**
-   * Jalankan **Apache** dan **MySQL** dari XAMPP.
-   * Import `database.sql` melalui phpMyAdmin. Skrip membuat database `ventraka_db` dan tabel `users`, `products`, `promotions`, `orders`, dan `order_items`.
-   * Koneksi memakai PDO. Nilai bawaan untuk XAMPP: host `127.0.0.1`, database `ventraka_db`, user `root`, kata sandi kosong. Atur environment variable `DB_HOST`, `DB_NAME`, `DB_USER`, dan `DB_PASS` bila konfigurasi Anda berbeda.
-   * Daftarkan akun lewat endpoint register, lalu jadikan admin melalui phpMyAdmin (ganti alamat email):
-     ```sql
-     UPDATE users SET role = 'admin' WHERE email = 'admin@contoh.com';
-     ```
+3. **Konfigurasi Database (MySQL)**
+   * Buka panel kontrol server lokal Anda (misal: XAMPP Control Panel) dan jalankan **Apache** serta **MySQL**.
+   * Buka browser dan akses `http://localhost/phpmyadmin`.
+   * Buat database baru dengan nama `ventraka_db` (atau sesuai nama di file koneksi PHP Anda).
+   * Import file database yang telah disediakan (misalnya `database.sql`) ke dalam database yang baru dibuat. File ini berisi 4 tabel utama: `users`, `products`, `orders`, dan `promotions`.
 
 4. **Jalankan Aplikasi**
    Buka browser dan akses URL berikut:
    ```
-   http://localhost/Ventraka-Project/
+   http://localhost/Ventraka-Project (Sementara)
    ```
-
-## Backend API
-
-Semua endpoint mengembalikan JSON. Untuk request bertipe JSON, kirim header `Content-Type: application/json`. Login membuat sesi PHP; endpoint bertanda **Admin** memerlukan sesi ber-role admin.
-
-| Method | Endpoint | Keterangan |
-| :--- | :--- | :--- |
-| `POST` | `auth/register.php` | Daftar customer (`name`, `email`, `password`, opsional `phone`) |
-| `POST` | `auth/login.php` | Login dan membuat sesi |
-| `POST` | `auth/logout.php` | Mengakhiri sesi |
-| `GET` | `api/products.php` | Katalog; mendukung `q`, `category`, `page`, dan `limit` |
-| `POST` | `api/promotions.php` | Validasi promo (`code`, `subtotal`) |
-| `GET`, `POST` | `api/orders.php` | Lihat pesanan sendiri atau checkout (`items`, `shipping_address`, `courier`, `payment_method`, opsional `promo_code`) |
-| `GET`, `POST`, `PUT`, `DELETE` | `api/admin/products.php` | **Admin:** kelola produk |
-| `GET`, `POST`, `PUT`, `DELETE` | `api/admin/promotions.php` | **Admin:** kelola promo |
-| `GET`, `PATCH` | `api/admin/orders.php` | **Admin:** pantau pesanan dan ubah status berurutan |
-
-Nilai `courier` checkout: `ventraka_express`, `jne_regular`, atau `sicepat`. Nilai `payment_method`: `virtual_account`, `e_wallet`, atau `cod`. Harga, diskon, dan stok selalu dihitung/diambil ulang di server; pembuatan order mengunci stok dan menyimpan order beserta item dalam satu transaksi database.
 
 ## Pembagian Tugas Anggota Kelompok
 

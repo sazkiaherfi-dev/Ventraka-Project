@@ -2,7 +2,7 @@
 $host     = "localhost";
 $username = "root";
 $password = "";
-$database = "ventraka_db"; // Disesuaikan dengan database.sql
+$database = "ventraka_db"; 
 
 $conn = new mysqli($host, $username, $password, $database);
 

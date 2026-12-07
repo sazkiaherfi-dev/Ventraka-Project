@@ -54,6 +54,12 @@ if (isset($_GET['edit'])) {
         </ul>
       </nav>
 
+      <div style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; background: #1e293b; color: white; padding: 10px 14px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); font-family: sans-serif; font-size: 13px; display: flex; gap: 8px; align-items: center;">
+    <span>Mode:</span>
+    <a href="../../auth/switch_role.php?to=customer" style="background: #3b82f6; color: white; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: bold;">Customer</a>
+    <a href="../../auth/switch_role.php?to=admin" style="background: #10b981; color: white; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: bold;">Admin</a>
+</div>
+
       <a href="../../auth/logout.php" class="logout-btn" style="text-align:center; text-decoration:none; display:block;">Logout</a>
     </aside>
 
@@ -266,5 +272,6 @@ if (isset($_GET['edit'])) {
     </main>
 
     <script src="../JS/script.js"></script>
+
   </body>
 </html>

@@ -1,47 +1,94 @@
 <?php
-include '../koneksi.php';
+$page_title = "Register - Ventraka";
+include('../../includes/header.php');
 
-if (isset($_POST['register'])) {
-    $name     = trim($_POST['name']);
-    $email    = trim($_POST['email']);
-    $phone    = trim($_POST['phone']);
-    $address  = trim($_POST['address']);
-    $password = $_POST['password'];
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    require('../../includes/mysqlconn.php');
 
-    // Cek apakah email sudah terdaftar
-    $cek_email = $conn->prepare("SELECT id FROM users WHERE email = ?");
-    $cek_email->bind_param("s", $email);
-    $cek_email->execute();
-    $cek_email->store_result();
+    $errors = array();
 
-    if ($cek_email->num_rows > 0) {
-        echo "<script>
-                alert('Email sudah terdaftar! Silakan gunakan email lain.');
-                window.location='../Public/register.html';
-              </script>";
-        exit;
-    }
-    $cek_email->close();
-
-    // Enkripsi password sesuai syarat keamanan
-    $password_hash = password_hash($password, PASSWORD_DEFAULT);
-    $role = "customer";
-
-    $sql  = "INSERT INTO users (name, email, phone, address, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ssssss", $name, $email, $phone, $address, $password_hash, $role);
-
-    if ($stmt->execute()) {
-        echo "<script>
-                alert('Registrasi berhasil! Silakan login.');
-                window.location='../Public/login.html';
-              </script>";
+    if (empty($_POST['nama'])) {
+        $errors[] = 'Anda lupa memasukkan nama lengkap.';
     } else {
-        echo "<script>
-                alert('Registrasi gagal!');
-                window.location='../Public/register.html';
-              </script>";
+        $nama = mysqli_real_escape_string($dbc, trim($_POST['nama']));
     }
-    $stmt->close();
+
+    if (empty($_POST['email'])) {
+        $errors[] = 'Anda lupa memasukkan alamat email.';
+    } else {
+        $e = mysqli_real_escape_string($dbc, trim($_POST['email']));
+    }
+
+    if (!empty($_POST['pass1'])) {
+        if ($_POST['pass1'] != $_POST['pass2']) {
+            $errors[] = 'Password dan konfirmasi password tidak cocok.';
+        } else {
+            $p = mysqli_real_escape_string($dbc, trim($_POST['pass1']));
+        }
+    } else {
+        $errors[] = 'Anda lupa memasukkan password.';
+    }
+
+    if (empty($errors)) {
+        // Cek apakah email sudah terdaftar sebelumnya
+        $q_cek = "SELECT id FROM users WHERE email='$e'";
+        $r_cek = @mysqli_query($dbc, $q_cek);
+
+        if (mysqli_num_rows($r_cek) == 0) {
+            // Gunakan password_hash (atau ubah ke SHA1('$p') jika tabel users Ventraka pakai SHA1)
+            $hashed_pass = password_hash($p, PASSWORD_DEFAULT);
+
+            $q = "INSERT INTO users (nama, email, password, role) VALUES ('$nama', '$e', '$hashed_pass', 'customer')";
+            $r = @mysqli_query($dbc, $q);
+
+            if ($r) {
+                echo '<h1>Terima Kasih!</h1>
+                <p>Akun Ventraka Anda berhasil terdaftar. Silakan <a href="login.php">Login di sini</a>.</p><p><br></p>';
+            } else {
+                echo '<h1>System Error</h1>
+                <p class="error">Registrasi gagal karena kesalahan sistem. Mohon maaf atas ketidaknyamanannya.</p>';
+                echo '<p>' . mysqli_error($dbc) . '<br><br>Query: ' . $q . '</p>';
+            }
+
+            mysqli_close($dbc);
+            include('../../includes/footer.php');
+            exit();
+        } else {
+            echo '<h1>Error!</h1>
+            <p class="error">Alamat email tersebut sudah terdaftar.</p><p><br></p>';
+        }
+    } else {
+        echo '<h1>Error!</h1>
+        <p class="error">Terjadi kesalahan berikut:<br>';
+        foreach ($errors as $msg) {
+            echo " - $msg<br>\n";
+        }
+        echo '</p><p>Silakan coba lagi.</p><p><br></p>';
+    }
+
+    mysqli_close($dbc);
 }
 ?>
+
+<h1>Daftar Akun Ventraka</h1>
+<form action="register.php" method="post">
+    <p>Nama Lengkap:
+        <input type="text" name="nama" size="25" maxlength="60"
+            value="<?php if (isset($_POST['nama'])) echo htmlspecialchars($_POST['nama']); ?>">
+    </p>
+    <p>Alamat Email:
+        <input type="text" name="email" size="25" maxlength="60"
+            value="<?php if (isset($_POST['email'])) echo htmlspecialchars($_POST['email']); ?>">
+    </p>
+    <p>Password:
+        <input type="password" name="pass1" size="15" maxlength="20"
+            value="<?php if (isset($_POST['pass1'])) echo $_POST['pass1']; ?>">
+    </p>
+    <p>Konfirmasi Password:
+        <input type="password" name="pass2" size="15" maxlength="20"
+            value="<?php if (isset($_POST['pass2'])) echo $_POST['pass2']; ?>">
+    </p>
+    <p><input type="submit" name="submit" value="Register"></p>
+</form>
+
+<?php include('../../includes/footer.php'); ?>

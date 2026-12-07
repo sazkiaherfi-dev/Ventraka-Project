@@ -48,8 +48,7 @@ if (isset($_SESSION['user_id'])) {
           </div>
           <button class="pay-button" type="submit" name="register">Daftar Sekarang</button>
         </form>
-        <p style="margin-top:16px; text-align:center;">
-          Sudah punya akun? <a href="login.php" style="color:var(--primary); font-weight:700;">Masuk di sini</a>
+        <p style="margin-top:16px; text-align:center;">Sudah punya akun? <a href="login.php" style="color:var(--primary); font-weight:700;">Masuk di sini</a>
         </p>
       </div>
     </main>

@@ -5,6 +5,6 @@ session_destroy();
 
 echo "<script>
         alert('Anda berhasil logout.');
-        window.location='../Public/login.html';
+        window.location='../Public/HTML/login.php';
       </script>";
 ?>

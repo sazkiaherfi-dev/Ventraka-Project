@@ -21,9 +21,9 @@ if (isset($_POST['login'])) {
             $_SESSION['role']    = $user['role'];
 
             if ($user['role'] == 'admin') {
-                header("Location: ../admin/kelola_produk.php");
+                header("Location: ../Public/HTML/admin.php");
             } else {
-                header("Location: ../Public/index.php");
+                header("Location: ../Public/HTML/index.php");
             }
             exit;
         }
@@ -31,7 +31,7 @@ if (isset($_POST['login'])) {
 
     echo "<script>
             alert('Email atau password salah!');
-            window.location='../Public/login.html';
+            window.location='../Public/HTML/login.php';
           </script>";
     $stmt->close();
 }

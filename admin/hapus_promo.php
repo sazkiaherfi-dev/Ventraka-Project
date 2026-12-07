@@ -1,24 +1,57 @@
 <?php
-include 'cek_Admin.php';
-include '../koneksi.php';
+$page_title = 'Hapus Promo';
+include ('../includes/header.php');
+echo '<h1>Hapus Promo</h1>';
 
-if (isset($_GET['id'])) {
-    $id = (int) $_GET['id'];
-
-    $stmt = $conn->prepare("UPDATE promotions SET is_active = 0 WHERE id = ?");
-    $stmt->bind_param("i", $id);
-
-    if ($stmt->execute()) {
-        echo "<script>
-                alert('Kode promo berhasil dinonaktifkan!');
-                window.location='kelola_promo.php';
-              </script>";
-    } else {
-        echo "<script>
-                alert('Gagal menonaktifkan promo!');
-                window.location='kelola_promo.php';
-              </script>";
-    }
-    $stmt->close();
+if ( (isset($_GET['id'])) && (is_numeric($_GET['id'])) ) {
+	$id = $_GET['id'];
+} elseif ( (isset($_POST['id'])) && (is_numeric($_POST['id'])) ) {
+	$id = $_POST['id'];
+} else {
+	echo '<p class="error">Halaman ini diakses dengan cara yang salah.</p>';
+	include ('../includes/footer.php');
+	exit();
 }
+
+require ('../includes/mysqlconn.php');
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+
+	if ($_POST['sure'] == 'Yes') {
+		$q = "DELETE FROM promos WHERE id=$id LIMIT 1";
+		$r = @mysqli_query ($dbc, $q);
+		if (mysqli_affected_rows($dbc) == 1) {
+			echo '<p>Promo berhasil dihapus.</p>';
+		} else {
+			echo '<p class="error">Promo gagal dihapus karena kesalahan sistem.</p>';
+			echo '<p>' . mysqli_error($dbc) . '<br>Query: ' . $q . '</p>';
+		}
+	} else {
+		echo '<p>Promo TIDAK jadi dihapus.</p>';
+	}
+
+} else {
+
+	$q = "SELECT code FROM promos WHERE id=$id";
+	$r = @mysqli_query ($dbc, $q);
+
+	if (mysqli_num_rows($r) == 1) {
+		$row = mysqli_fetch_array ($r, MYSQLI_NUM);
+		echo "<h3>Kode Promo: $row[0]</h3>
+		Apakah Anda yakin ingin menghapus promo ini?";
+
+		echo '<form action="hapus_promo.php" method="post">
+	<input type="radio" name="sure" value="Yes"> Yes
+	<input type="radio" name="sure" value="No" checked="checked"> No
+	<input type="submit" name="submit" value="Submit">
+	<input type="hidden" name="id" value="' . $id . '">
+	</form>';
+	} else {
+		echo '<p class="error">Halaman ini diakses dengan cara yang salah.</p>';
+	}
+
+}
+
+mysqli_close($dbc);
+include ('../includes/footer.php');
 ?>

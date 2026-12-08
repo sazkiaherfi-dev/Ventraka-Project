@@ -62,10 +62,10 @@ Proyek ini disusun dan dikembangkan oleh:
 
 | Nama Lengkap | NIM | Peran & Tugas yang Dikerjakan |
 | :--- | :--- | :--- |
-| **Shakila Rafifah Isda Putri** | `2510101018` | * Front-end developer, UI/UX, Quality Assurance * |
-| **Sazkia Herfi Sakinah** | `2510101033` | * Back-end developer, PHP Logic, perancangan database * |
+| **Shakila Rafifah Isda Putri** | `2510101018` |  Front-end developer, UI/UX, Quality Assurance |
+| **Sazkia Herfi Sakinah** | `2510101033` |  Back-end developer, PHP Logic, perancangan database |
 
 ---
-*Dibuat untuk memenuhi tugas mata kuliah Sistem Pemrograman Web*  
+*Dibuat untuk memenuhi tugas mata kuliah Pemrograman Web*  
 **Dosen Pengampu:** Master Edison Siregar, S.T., M.Kom.  
 **Universitas Pradita - Information Technology 2026**

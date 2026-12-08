@@ -1,4 +1,4 @@
 <?php
-declare(strict_types=1);
-
-require_once __DIR__ . '/../api/orders.php';
+header("Location: ../Public/HTML/checkout.php");
+exit();
+?>

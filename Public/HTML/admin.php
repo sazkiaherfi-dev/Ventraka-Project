@@ -249,7 +249,7 @@ if (isset($_GET['edit'])) {
                 <?php while ($prm = $query_promos->fetch_assoc()): ?>
                   <tr>
                     <td><strong><?= htmlspecialchars($prm['code']); ?></strong></td>
-                    <td><?= htmlspecialchars($prm['name']); ?></td>
+                    <td><?= htmlspecialchars($prm['name'] ?? '-'); ?></td>
                     <td>
                       <?= $prm['discount_type'] == 'percentage'
                           ? $prm['discount_value'] . '%'

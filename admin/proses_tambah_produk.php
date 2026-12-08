@@ -1,48 +1,94 @@
 <?php
 include 'cek_Admin.php';
-include '../koneksi.php';
+require '../includes/mysqlconn.php';
 
-if (isset($_POST['tambah_promo'])) {
-    $code           = strtoupper(trim($_POST['code']));
-    $discount_type  = $_POST['discount_type']; // 'percentage' atau 'fixed'
-    $discount_value = $_POST['discount_value'];
-    $min_purchase   = !empty($_POST['min_purchase']) ? (int) $_POST['min_purchase'] : 0;
-    $max_discount   = !empty($_POST['max_discount']) ? (int) $_POST['max_discount'] : null;
-    $usage_limit    = !empty($_POST['usage_limit']) ? (int) $_POST['usage_limit'] : null;
-    $starts_at      = $_POST['starts_at'];
-    $ends_at        = $_POST['ends_at'];
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['tambah'])) {
+    $errors = array();
 
-    // Cek apakah kode promo sudah ada
-    $cek = $conn->prepare("SELECT id FROM promotions WHERE code = ?");
-    $cek->bind_param("s", $code);
-    $cek->execute();
-    $cek->store_result();
-
-    if ($cek->num_rows > 0) {
-        echo "<script>
-                alert('Kode promo sudah terdaftar!');
-                window.location='kelola_promo.php';
-              </script>";
-        exit;
-    }
-    $cek->close();
-
-    $sql  = "INSERT INTO promotions (code, discount_type, discount_value, min_purchase, max_discount, usage_limit, starts_at, ends_at, is_active) 
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ssdiiiss", $code, $discount_type, $discount_value, $min_purchase, $max_discount, $usage_limit, $starts_at, $ends_at);
-
-    if ($stmt->execute()) {
-        echo "<script>
-                alert('Kode promo berhasil ditambahkan!');
-                window.location='kelola_promo.php';
-              </script>";
+    // Validasi input wajib
+    if (empty(trim($_POST['name']))) {
+        $errors[] = 'Nama produk wajib diisi.';
     } else {
-        echo "<script>
-                alert('Gagal menambah kode promo!');
-                window.location='kelola_promo.php';
-              </script>";
+        $name = mysqli_real_escape_string($dbc, trim($_POST['name']));
     }
-    $stmt->close();
+
+    if (empty($_POST['category'])) {
+        $errors[] = 'Kategori produk wajib dipilih.';
+    } else {
+        $category = mysqli_real_escape_string($dbc, trim($_POST['category']));
+    }
+
+    if (!isset($_POST['price']) || $_POST['price'] === '') {
+        $errors[] = 'Harga produk wajib diisi.';
+    } else {
+        $price = (int) $_POST['price'];
+    }
+
+    if (!isset($_POST['stock']) || $_POST['stock'] === '') {
+        $errors[] = 'Stok produk wajib diisi.';
+    } else {
+        $stock = (int) $_POST['stock'];
+    }
+
+    $description = isset($_POST['description']) ? mysqli_real_escape_string($dbc, trim($_POST['description'])) : '';
+
+    // Validasi & upload gambar ke folder ../image/
+    $image_name = '';
+    if (isset($_FILES['image']) && $_FILES['image']['error'] == 0) {
+        $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+        $allowed = array('jpg', 'jpeg', 'png', 'webp', 'gif');
+
+        if (in_array($ext, $allowed)) {
+            $image_name = time() . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '', $_FILES['image']['name']);
+            $target_dir = '../image/';
+
+            if (!is_dir($target_dir)) {
+                mkdir($target_dir, 0777, true);
+            }
+
+            if (!move_uploaded_file($_FILES['image']['tmp_name'], $target_dir . $image_name)) {
+                $errors[] = 'Gagal mengunggah file gambar ke server.';
+            }
+        } else {
+            $errors[] = 'Format gambar harus JPG, JPEG, PNG, WEBP, atau GIF.';
+        }
+    } else {
+        $errors[] = 'Gambar produk wajib diunggah.';
+    }
+
+    // Jika tidak ada error, simpan ke database
+    if (empty($errors)) {
+        $q = "INSERT INTO products (name, category, price, stock, description, image_path) 
+              VALUES ('$name', '$category', $price, $stock, '$description', '$image_name')";
+        $r = @mysqli_query($dbc, $q);
+
+        if ($r && mysqli_affected_rows($dbc) == 1) {
+            mysqli_close($dbc);
+            echo "<script>
+                    alert('Produk berhasil ditambahkan!');
+                    window.location='../Public/HTML/admin.php';
+                  </script>";
+            exit();
+        } else {
+            $err_msg = addslashes(mysqli_error($dbc));
+            mysqli_close($dbc);
+            echo "<script>
+                    alert('Gagal menyimpan produk ke database: $err_msg');
+                    window.location='../Public/HTML/admin.php';
+                  </script>";
+            exit();
+        }
+    } else {
+        $pesan = addslashes(implode('\\n', $errors));
+        mysqli_close($dbc);
+        echo "<script>
+                alert('$pesan');
+                window.location='../Public/HTML/admin.php';
+              </script>";
+        exit();
+    }
+} else {
+    header('Location: ../Public/HTML/admin.php');
+    exit();
 }
 ?>

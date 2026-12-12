@@ -6,20 +6,51 @@ $jumlah_keranjang = isset($_SESSION['cart']) ? array_sum($_SESSION['cart']) : 0;
 $kategori = $_GET['kategori'] ?? '';
 $cari     = trim($_GET['q'] ?? '');
 
+$limit = 2; // ubah suka2 hati mau berapa produk yg di tampilin
+$page  = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+if ($page < 1) $page = 1;
+$offset = ($page - 1) * $limit;
+
 if ($kategori !== '' && $kategori !== 'Semua') {
-    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 AND category = ? ORDER BY id DESC");
-    $stmt->bind_param("s", $kategori);
+    // 1. Hitung total data sesuai kategori
+    $stmt_count = $conn->prepare("SELECT COUNT(*) AS total FROM products WHERE is_active = 1 AND category = ?");
+    $stmt_count->bind_param("s", $kategori);
+    $stmt_count->execute();
+    $total_data = (int)$stmt_count->get_result()->fetch_assoc()['total'];
+
+    // 2. Ambil data sesuai kategori + halaman
+    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 AND category = ? ORDER BY id DESC LIMIT ? OFFSET ?");
+    $stmt->bind_param("sii", $kategori, $limit, $offset);
     $stmt->execute();
     $query_produk = $stmt->get_result();
+
 } elseif ($cari !== '') {
     $like = "%$cari%";
-    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 AND (name LIKE ? OR category LIKE ?) ORDER BY id DESC");
-    $stmt->bind_param("ss", $like, $like);
+    // 1. Hitung total data sesuai pencarian
+    $stmt_count = $conn->prepare("SELECT COUNT(*) AS total FROM products WHERE is_active = 1 AND (name LIKE ? OR category LIKE ?)");
+    $stmt_count->bind_param("ss", $like, $like);
+    $stmt_count->execute();
+    $total_data = (int)$stmt_count->get_result()->fetch_assoc()['total'];
+
+    // 2. Ambil data sesuai pencarian + halaman
+    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 AND (name LIKE ? OR category LIKE ?) ORDER BY id DESC LIMIT ? OFFSET ?");
+    $stmt->bind_param("ssii", $like, $like, $limit, $offset);
     $stmt->execute();
     $query_produk = $stmt->get_result();
+
 } else {
-    $query_produk = $conn->query("SELECT * FROM products WHERE is_active = 1 ORDER BY id DESC");
+    // 1. Hitung total semua produk aktif
+    $res_count  = $conn->query("SELECT COUNT(*) AS total FROM products WHERE is_active = 1");
+    $total_data = (int)$res_count->fetch_assoc()['total'];
+
+    // 2. Ambil semua produk aktif + halaman
+    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY id DESC LIMIT ? OFFSET ?");
+    $stmt->bind_param("ii", $limit, $offset);
+    $stmt->execute();
+    $query_produk = $stmt->get_result();
 }
+
+$total_pages = ceil($total_data / $limit);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -124,10 +155,38 @@ if ($kategori !== '' && $kategori !== 'Semua') {
                 </div>
               </article>
             <?php endwhile; ?>
-          <?php else: ?>
+         <?php else: ?>
             <p>Produk tidak ditemukan.</p>
           <?php endif; ?>
-        </div>
+        </div> <!-- <-- PENUTUP product-grid -->
+
+        <!-- TEMPELKAN KODE PAGING DI SINI -->
+        <?php if ($total_pages > 1): ?>
+          <?php
+            $query_params = [];
+            if ($kategori !== '') $query_params['kategori'] = $kategori;
+            if ($cari !== '')     $query_params['q'] = $cari;
+          ?>
+          <div class="pagination-wrap">
+            <?php if ($page > 1): ?>
+              <?php $query_params['page'] = $page - 1; ?>
+              <a href="?<?= http_build_query($query_params) ?>" class="page-btn">&laquo; Prev</a>
+            <?php endif; ?>
+
+            <?php for ($i = 1; $i <= $total_pages; $i++): ?>
+              <?php $query_params['page'] = $i; ?>
+              <a href="?<?= http_build_query($query_params) ?>" class="page-btn <?= ($i === $page) ? 'active' : '' ?>">
+                <?= $i ?>
+              </a>
+            <?php endfor; ?>
+
+            <?php if ($page < $total_pages): ?>
+              <?php $query_params['page'] = $page + 1; ?>
+              <a href="?<?= http_build_query($query_params) ?>" class="page-btn">Next &raquo;</a>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
+
       </section>
     </main>
 

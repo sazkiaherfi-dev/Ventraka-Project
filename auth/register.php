@@ -58,9 +58,7 @@ $r_cek = @mysqli_query($dbc, $q_cek);
 
 if ($r_cek && mysqli_num_rows($r_cek) == 0) {
     $hashed_pass = password_hash($p, PASSWORD_DEFAULT);
-
     // Simpan ke tabel users
-  
     $q = "INSERT INTO users (name, email, phone, address, password_hash, role) 
         VALUES ('$nama', '$e', '$phone', '$address', '$hashed_pass', 'customer')";
     $r = @mysqli_query($dbc, $q);

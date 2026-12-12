@@ -1,94 +1,83 @@
-<?php
-$page_title = "Register - Ventraka";
-include('../../includes/header.php');
+<?php 
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    require('../../includes/mysqlconn.php');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header("Location: ../Public/HTML/register.php");
+    exit();
+}
 
-    $errors = array();
+require('../includes/mysqlconn.php');
 
-    if (empty($_POST['nama'])) {
-        $errors[] = 'Anda lupa memasukkan nama lengkap.';
-    } else {
-        $nama = mysqli_real_escape_string($dbc, trim($_POST['nama']));
-    }
+$errors = array();
 
-    if (empty($_POST['email'])) {
-        $errors[] = 'Anda lupa memasukkan alamat email.';
-    } else {
-        $e = mysqli_real_escape_string($dbc, trim($_POST['email']));
-    }
+// 1. Validasi Nama Lengkap (sesuai name="name" di Public/HTML/register.php)
+if (empty($_POST['name'])) {
+    $errors[] = 'Anda lupa memasukkan nama lengkap.';
+} else {
+    $nama = mysqli_real_escape_string($dbc, trim($_POST['name']));
+}
 
-    if (!empty($_POST['pass1'])) {
-        if ($_POST['pass1'] != $_POST['pass2']) {
-            $errors[] = 'Password dan konfirmasi password tidak cocok.';
-        } else {
-            $p = mysqli_real_escape_string($dbc, trim($_POST['pass1']));
-        }
-    } else {
-        $errors[] = 'Anda lupa memasukkan password.';
-    }
+// 2. Validasi Email (sesuai name="email" di Public/HTML/register.php)
+if (empty($_POST['email'])) {
+    $errors[] = 'Anda lupa memasukkan alamat email.';
+} else {
+    $e = mysqli_real_escape_string($dbc, trim($_POST['email']));
+}
 
-    if (empty($errors)) {
-        // Cek apakah email sudah terdaftar sebelumnya
-        $q_cek = "SELECT id FROM users WHERE email='$e'";
-        $r_cek = @mysqli_query($dbc, $q_cek);
+// 3. Validasi No. HP (sesuai name="phone" di Public/HTML/register.php)
+if (empty($_POST['phone'])) {
+    $errors[] = 'Anda lupa memasukkan nomor HP.';
+} else {
+    $phone = mysqli_real_escape_string($dbc, trim($_POST['phone']));
+}
 
-        if (mysqli_num_rows($r_cek) == 0) {
-            // Gunakan password_hash (atau ubah ke SHA1('$p') jika tabel users Ventraka pakai SHA1)
-            $hashed_pass = password_hash($p, PASSWORD_DEFAULT);
+// 4. Validasi Alamat (sesuai name="address" di Public/HTML/register.php)
+if (empty($_POST['address'])) {
+    $errors[] = 'Anda lupa memasukkan alamat lengkap.';
+} else {
+    $address = mysqli_real_escape_string($dbc, trim($_POST['address']));
+}
 
-            $q = "INSERT INTO users (nama, email, password, role) VALUES ('$nama', '$e', '$hashed_pass', 'customer')";
-            $r = @mysqli_query($dbc, $q);
+// 5. Validasi Password (sesuai name="password" di Public/HTML/register.php)
+if (empty($_POST['password'])) {
+    $errors[] = 'Anda lupa memasukkan password.';
+} else {
+    $p = trim($_POST['password']);
+}
 
-            if ($r) {
-                echo '<h1>Terima Kasih!</h1>
-                <p>Akun Ventraka Anda berhasil terdaftar. Silakan <a href="login.php">Login di sini</a>.</p><p><br></p>';
-            } else {
-                echo '<h1>System Error</h1>
-                <p class="error">Registrasi gagal karena kesalahan sistem. Mohon maaf atas ketidaknyamanannya.</p>';
-                echo '<p>' . mysqli_error($dbc) . '<br><br>Query: ' . $q . '</p>';
-            }
-
-            mysqli_close($dbc);
-            include('../../includes/footer.php');
-            exit();
-        } else {
-            echo '<h1>Error!</h1>
-            <p class="error">Alamat email tersebut sudah terdaftar.</p><p><br></p>';
-        }
-    } else {
-        echo '<h1>Error!</h1>
-        <p class="error">Terjadi kesalahan berikut:<br>';
-        foreach ($errors as $msg) {
-            echo " - $msg<br>\n";
-        }
-        echo '</p><p>Silakan coba lagi.</p><p><br></p>';
-    }
-
+// Jika ada input kosong, kembalikan ke Public/HTML/register.php dengan pesan error
+if (!empty($errors)) {
     mysqli_close($dbc);
+    $pesan_error = implode(' ', $errors);
+    header("Location: ../Public/HTML/register.php?status=error&msg=" . urlencode($pesan_error));
+    exit();
+}
+
+// 6. Cek apakah email sudah terdaftar sebelumnya
+$q_cek = "SELECT id FROM users WHERE email='$e' LIMIT 1";
+$r_cek = @mysqli_query($dbc, $q_cek);
+
+if ($r_cek && mysqli_num_rows($r_cek) == 0) {
+    $hashed_pass = password_hash($p, PASSWORD_DEFAULT);
+
+    // Simpan ke tabel users
+  
+    $q = "INSERT INTO users (name, email, phone, address, password_hash, role) 
+        VALUES ('$nama', '$e', '$phone', '$address', '$hashed_pass', 'customer')";
+    $r = @mysqli_query($dbc, $q);
+    if ($r) {
+        mysqli_close($dbc);
+        // Berhasil daftar -> arahkan ke halaman login
+        header("Location: ../Public/HTML/login.php?status=registered");
+        exit();
+    } else {
+        $err_db = mysqli_error($dbc);
+        mysqli_close($dbc);
+        header("Location: ../Public/HTML/register.php?status=error&msg=" . urlencode("Gagal menyimpan akun: " . $err_db));
+        exit();
+    }
+} else {
+    mysqli_close($dbc);
+    header("Location: ../Public/HTML/register.php?status=error&msg=" . urlencode("Alamat email tersebut sudah terdaftar."));
+    exit();
 }
 ?>
-
-<h1>Daftar Akun Ventraka</h1>
-<form action="register.php" method="post">
-    <p>Nama Lengkap:
-        <input type="text" name="nama" size="25" maxlength="60"
-            value="<?php if (isset($_POST['nama'])) echo htmlspecialchars($_POST['nama']); ?>">
-    </p>
-    <p>Alamat Email:
-        <input type="text" name="email" size="25" maxlength="60"
-            value="<?php if (isset($_POST['email'])) echo htmlspecialchars($_POST['email']); ?>">
-    </p>
-    <p>Password:
-        <input type="password" name="pass1" size="15" maxlength="20"
-            value="<?php if (isset($_POST['pass1'])) echo $_POST['pass1']; ?>">
-    </p>
-    <p>Konfirmasi Password:
-        <input type="password" name="pass2" size="15" maxlength="20"
-            value="<?php if (isset($_POST['pass2'])) echo $_POST['pass2']; ?>">
-    </p>
-    <p><input type="submit" name="submit" value="Register"></p>
-</form>
-
-<?php include('../../includes/footer.php'); ?>

@@ -1,57 +1,45 @@
-<?php
-$page_title = 'Hapus Produk';
-include ('../includes/header.php');
-echo '<h1>Hapus Produk</h1>';
+<?php # hapus_produk.php - Pemroses Hapus Langsung & Redirect ke Dashboard Admin
 
-if ( (isset($_GET['id'])) && (is_numeric($_GET['id'])) ) {
-	$id = $_GET['id'];
-} elseif ( (isset($_POST['id'])) && (is_numeric($_POST['id'])) ) {
-	$id = $_POST['id'];
-} else {
-	echo '<p class="error">Halaman ini diakses dengan cara yang salah.</p>';
-	include ('../includes/footer.php');
-	exit();
+// 1. Validasi parameter ID dari URL (?id=...)
+if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
+    header("Location: ../Public/HTML/admin.php?status=error&msg=" . urlencode("Halaman ini diakses dengan cara yang salah.") . "#kelola-produk");
+    exit();
 }
 
-require ('../includes/mysqlconn.php');
+$id = (int) $_GET['id'];
+require('../includes/mysqlconn.php');
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+// 2. Ambil path gambar dulu sebelum baris data dihapus
+$q_cek = "SELECT image_path FROM products WHERE id=$id LIMIT 1";
+$r_cek = @mysqli_query($dbc, $q_cek);
 
-	if ($_POST['sure'] == 'Yes') {
-		$q = "DELETE FROM products WHERE id=$id LIMIT 1";
-		$r = @mysqli_query ($dbc, $q);
-		if (mysqli_affected_rows($dbc) == 1) {
-			echo '<p>Produk berhasil dihapus.</p>';
-		} else {
-			echo '<p class="error">Produk gagal dihapus karena kesalahan sistem.</p>';
-			echo '<p>' . mysqli_error($dbc) . '<br>Query: ' . $q . '</p>';
-		}
-	} else {
-		echo '<p>Produk TIDAK jadi dihapus.</p>';
-	}
+if ($r_cek && mysqli_num_rows($r_cek) == 1) {
+    $row = mysqli_fetch_array($r_cek, MYSQLI_ASSOC);
+    $image_path = $row['image_path'] ?? '';
 
+    // 3. Hapus data produk dari database
+    $q_del = "DELETE FROM products WHERE id=$id LIMIT 1";
+    $r_del = @mysqli_query($dbc, $q_del);
+
+    if (mysqli_affected_rows($dbc) == 1) {
+        // 4. Hapus file gambar fisik dari folder server agar tidak menumpuk
+        if (!empty($image_path) && file_exists("../" . $image_path)) {
+            unlink("../" . $image_path);
+        }
+
+        mysqli_close($dbc);
+        // Langsung kembali ke dashboard admin dengan notifikasi sukses
+        header("Location: ../Public/HTML/admin.php?status=deleted#kelola-produk");
+        exit();
+    } else {
+        $err_db = mysqli_error($dbc);
+        mysqli_close($dbc);
+        header("Location: ../Public/HTML/admin.php?status=error&msg=" . urlencode("Produk gagal dihapus: " . $err_db) . "#kelola-produk");
+        exit();
+    }
 } else {
-
-	$q = "SELECT name FROM products WHERE id=$id";
-	$r = @mysqli_query ($dbc, $q);
-
-	if (mysqli_num_rows($r) == 1) {
-		$row = mysqli_fetch_array ($r, MYSQLI_NUM);
-		echo "<h3>Nama Produk: $row[0]</h3>
-		Apakah Anda yakin ingin menghapus produk ini?";
-
-		echo '<form action="hapus_produk.php" method="post">
-	<input type="radio" name="sure" value="Yes"> Yes
-	<input type="radio" name="sure" value="No" checked="checked"> No
-	<input type="submit" name="submit" value="Submit">
-	<input type="hidden" name="id" value="' . $id . '">
-	</form>';
-	} else {
-		echo '<p class="error">Halaman ini diakses dengan cara yang salah.</p>';
-	}
-
+    mysqli_close($dbc);
+    header("Location: ../Public/HTML/admin.php?status=error&msg=" . urlencode("Produk tidak ditemukan.") . "#kelola-produk");
+    exit();
 }
-
-mysqli_close($dbc);
-include ('../includes/footer.php');
 ?>

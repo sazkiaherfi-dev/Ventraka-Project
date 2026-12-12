@@ -73,6 +73,23 @@ if (isset($_GET['edit'])) {
       </header>
 
       <!-- 1. FORM TAMBAH / EDIT PRODUK -->
+       <?php if (isset($_GET['status']) && $_GET['status'] === 'updated'): ?>
+        <link rel="stylesheet" href="../CSS/style.css" />
+        <div class="alert-toast" id="statusAlert">
+          <div class="alert-content">
+            <div class="alert-icon">✓</div>
+              <div>
+              <strong>Perubahan Berhasil Disimpan!</strong>
+              <div style="font-size: 13px; margin-top: 2px;">
+               Data produk telah diperbarui di dalam katalog.
+              </div>
+            </div>
+          </div>
+          <button class="alert-close" onclick="closeAlert()" title="Tutup">&times;</button>
+        </div>
+      <?php endif; ?>
+
+
       <section class="inventory-panel" id="kelola-produk" style="margin-bottom: 0;">
         <div class="panel-head">
           <div>

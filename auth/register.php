@@ -66,7 +66,6 @@ if ($r_cek && mysqli_num_rows($r_cek) == 0) {
     $r = @mysqli_query($dbc, $q);
     if ($r) {
         mysqli_close($dbc);
-        // Berhasil daftar -> arahkan ke halaman login
         header("Location: ../Public/HTML/login.php?status=registered");
         exit();
     } else {

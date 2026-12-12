@@ -1,89 +1,56 @@
-<?php # auth/register.php - Pemroses Registrasi Akun Ventraka
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../Public/HTML/register.php");
-    exit();
-}
-
-require('../includes/mysqlconn.php');
-
-$errors = array();
-
-// 1. Validasi Nama Lengkap (sesuai name="name" di form)
-if (empty($_POST['name'])) {
-    $errors[] = 'Anda lupa memasukkan nama lengkap.';
-} else {
-    $nama = mysqli_real_escape_string($dbc, trim($_POST['name']));
-}
-
-// 2. Validasi Email (sesuai name="email" di form)
-if (empty($_POST['email'])) {
-    $errors[] = 'Anda lupa memasukkan alamat email.';
-} else {
-    $e = mysqli_real_escape_string($dbc, trim($_POST['email']));
-}
-
-// 3. Validasi No. HP (sesuai name="phone" di form)
-if (empty($_POST['phone'])) {
-    $errors[] = 'Anda lupa memasukkan nomor HP.';
-} else {
-    $phone = mysqli_real_escape_string($dbc, trim($_POST['phone']));
-}
-
-// 4. Validasi Alamat (sesuai name="address" di form)
-if (empty($_POST['address'])) {
-    $errors[] = 'Anda lupa memasukkan alamat lengkap.';
-} else {
-    $address = mysqli_real_escape_string($dbc, trim($_POST['address']));
-}
-
-// 5. Validasi Password (sesuai name="password" di form)
-if (empty($_POST['password'])) {
-    $errors[] = 'Anda lupa memasukkan password.';
-} else {
-    $p = trim($_POST['password']);
-}
-
-// Jika ada yang kosong, kembalikan ke Public/HTML/register.php dengan pesan error
-if (!empty($errors)) {
-    mysqli_close($dbc);
-    $pesan_error = implode(' ', $errors);
-    header("Location: ../Public/HTML/register.php?status=error&msg=" . urlencode($pesan_error));
-    exit();
-}
-
-// 6. Cek apakah email sudah terdaftar sebelumnya
-$q_cek = "SELECT id FROM users WHERE email='$e' LIMIT 1";
-$r_cek = @mysqli_query($dbc, $q_cek);
-
-if ($r_cek && mysqli_num_rows($r_cek) == 0) {
-    $hashed_pass = password_hash($p, PASSWORD_DEFAULT);
-
-    // Cek struktur kolom tabel users Anda:
-    // Jika kolom di tabel users bernama (nama, email, no_hp, alamat, password, role):
-    $q = "INSERT INTO users (nama, email, no_hp, alamat, password, role) 
-          VALUES ('$nama', '$e', '$phone', '$address', '$hashed_pass', 'customer')";
-    
-    // CATATAN: Jika di tabel users kolomnya memakai bahasa Inggris (name, email, phone, address, password, role),
-    // ganti baris $q di atas menjadi:
-    // $q = "INSERT INTO users (name, email, phone, address, password, role) VALUES ('$nama', '$e', '$phone', '$address', '$hashed_pass', 'customer')";
-
-    $r = @mysqli_query($dbc, $q);
-
-    if ($r) {
-        mysqli_close($dbc);
-        // Berhasil daftar -> arahkan ke halaman login
-        header("Location: ../Public/HTML/login.php?status=registered");
-        exit();
-    } else {
-        $err_db = mysqli_error($dbc);
-        mysqli_close($dbc);
-        header("Location: ../Public/HTML/register.php?status=error&msg=" . urlencode("Gagal menyimpan akun: " . $err_db));
-        exit();
-    }
-} else {
-    mysqli_close($dbc);
-    header("Location: ../Public/HTML/register.php?status=error&msg=" . urlencode("Alamat email tersebut sudah terdaftar."));
-    exit();
+<?php
+session_start();
+if (isset($_SESSION['user_id'])) {
+    header("Location: index.php");
+    exit;
 }
 ?>
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VENTRAKA | Daftar Akun</title>
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+  <body class="checkout-page">
+    <header class="checkout-header">
+      <a href="index.php" class="checkout-brand" style="text-decoration:none; color:white;">
+        <span class="brand-mark">V</span>
+        <span class="brand-text">VENTRAKA</span>
+      </a>
+      <div class="checkout-meta">Registrasi Pelanggan Baru</div>
+    </header>
+
+    <main class="checkout-shell" style="max-width:500px; margin:40px auto; display:block;">
+      <div class="section-box">
+        <h2>Daftar Akun Baru</h2>
+        <form action="../../auth/register.php" method="POST">
+          <div class="field-group">
+            <label for="name">Nama Lengkap</label>
+            <input id="name" type="text" name="name" placeholder="Nama lengkap Anda" required />
+          </div>
+          <div class="field-group">
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" placeholder="contoh@email.com" required />
+          </div>
+          <div class="field-group">
+            <label for="phone">No. HP</label>
+            <input id="phone" type="text" name="phone" placeholder="0812xxxxxxxx" required />
+          </div>
+          <div class="field-group">
+            <label for="address">Alamat Lengkap</label>
+            <textarea id="address" name="address" rows="3" placeholder="Alamat pengiriman lengkap" required></textarea>
+          </div>
+          <div class="field-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" placeholder="Buat password" required />
+          </div>
+          <button class="pay-button" type="submit" name="register">Daftar Sekarang</button>
+        </form>
+        <p style="margin-top:16px; text-align:center;">Sudah punya akun? <a href="login.php" style="color:var(--primary); font-weight:700;">Masuk di sini</a>
+        </p>
+      </div>
+    </main>
+  </body>
+</html>

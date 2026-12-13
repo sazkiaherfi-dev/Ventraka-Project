@@ -227,7 +227,7 @@ a {
 .category-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: right;
   gap: 10px;
 }
 
@@ -784,7 +784,7 @@ a {
   background: white;
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 22px;
+  padding: 20px;
   box-shadow: 0 10px 22px rgba(15, 23, 42, 0.04);
 }
 

@@ -5,52 +5,69 @@ include '../../koneksi.php';
 $jumlah_keranjang = isset($_SESSION['cart']) ? array_sum($_SESSION['cart']) : 0;
 $kategori = $_GET['kategori'] ?? '';
 $cari     = trim($_GET['q'] ?? '');
+$sort     = $_GET['sort'] ?? '';
 
-$limit = 2; // ubah suka2 hati mau berapa produk yg di tampilin
+if ($sort === 'semua') {
+    $kategori = '';
+    $cari     = '';
+}
+
+switch ($sort) {
+    case 'termurah':
+        $order_by = "ORDER BY price ASC";
+        break;
+    case 'termahal':
+        $order_by = "ORDER BY price DESC";
+        break;
+    default:
+        $order_by = "ORDER BY id DESC";
+        break;
+}
+
+$tampil_semua = ($sort === 'semua');
+$limit = 2;
 $page  = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
 if ($page < 1) $page = 1;
 $offset = ($page - 1) * $limit;
 
-if ($kategori !== '' && $kategori !== 'Semua') {
-    // 1. Hitung total data sesuai kategori
+if ($tampil_semua) {
+    $res_count    = $conn->query("SELECT COUNT(*) AS total FROM products WHERE is_active = 1");
+    $total_data   = (int)$res_count->fetch_assoc()['total'];
+    $query_produk = $conn->query("SELECT * FROM products WHERE is_active = 1 $order_by");
+} elseif ($kategori !== '' && $kategori !== 'Semua') {
     $stmt_count = $conn->prepare("SELECT COUNT(*) AS total FROM products WHERE is_active = 1 AND category = ?");
     $stmt_count->bind_param("s", $kategori);
     $stmt_count->execute();
     $total_data = (int)$stmt_count->get_result()->fetch_assoc()['total'];
 
-    // 2. Ambil data sesuai kategori + halaman
-    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 AND category = ? ORDER BY id DESC LIMIT ? OFFSET ?");
+    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 AND category = ? $order_by LIMIT ? OFFSET ?");
     $stmt->bind_param("sii", $kategori, $limit, $offset);
     $stmt->execute();
     $query_produk = $stmt->get_result();
-
 } elseif ($cari !== '') {
     $like = "%$cari%";
-    // 1. Hitung total data sesuai pencarian
     $stmt_count = $conn->prepare("SELECT COUNT(*) AS total FROM products WHERE is_active = 1 AND (name LIKE ? OR category LIKE ?)");
     $stmt_count->bind_param("ss", $like, $like);
     $stmt_count->execute();
     $total_data = (int)$stmt_count->get_result()->fetch_assoc()['total'];
 
-    // 2. Ambil data sesuai pencarian + halaman
-    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 AND (name LIKE ? OR category LIKE ?) ORDER BY id DESC LIMIT ? OFFSET ?");
+    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 AND (name LIKE ? OR category LIKE ?) $order_by LIMIT ? OFFSET ?");
     $stmt->bind_param("ssii", $like, $like, $limit, $offset);
     $stmt->execute();
     $query_produk = $stmt->get_result();
-
 } else {
-    // 1. Hitung total semua produk aktif
     $res_count  = $conn->query("SELECT COUNT(*) AS total FROM products WHERE is_active = 1");
     $total_data = (int)$res_count->fetch_assoc()['total'];
 
-    // 2. Ambil semua produk aktif + halaman
-    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY id DESC LIMIT ? OFFSET ?");
+    $stmt = $conn->prepare("SELECT * FROM products WHERE is_active = 1 $order_by LIMIT ? OFFSET ?");
     $stmt->bind_param("ii", $limit, $offset);
     $stmt->execute();
     $query_produk = $stmt->get_result();
 }
 
-$total_pages = ceil($total_data / $limit);
+$total_pages = $tampil_semua ? 1 : ceil($total_data / $limit);
+$sort_query  = ($sort !== '') ? '&sort=' . urlencode($sort) : '';
+$link_semua  = ($sort !== '') ? 'index.php?sort=' . urlencode($sort) : 'index.php';
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -67,12 +84,15 @@ $total_pages = ceil($total_data / $limit);
         <span class="brand-text">VENTRAKA</span>
       </div>
       <div style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; background: #1e293b; color: white; padding: 10px 14px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); font-family: sans-serif; font-size: 13px; display: flex; gap: 8px; align-items: center;">
-    <span>Mode:</span>
-    <a href="../../auth/switch_role.php?to=customer" style="background: #3b82f6; color: white; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: bold;">Customer</a>
-    <a href="../../auth/switch_role.php?to=admin" style="background: #10b981; color: white; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: bold;">Admin</a>
-</div>
+        <span>Mode:</span>
+        <a href="../../auth/switch_role.php?to=customer" style="background: #3b82f6; color: white; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: bold;">Customer</a>
+        <a href="../../auth/switch_role.php?to=admin" style="background: #10b981; color: white; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: bold;">Admin</a>
+      </div>
 
       <form class="home-search" method="GET" action="index.php">
+        <?php if ($sort !== ''): ?>
+          <input type="hidden" name="sort" value="<?= htmlspecialchars($sort); ?>" />
+        <?php endif; ?>
         <input type="text" name="q" value="<?= htmlspecialchars($cari); ?>" placeholder="Cari produk, kategori, atau promo..." />
       </form>
 
@@ -111,17 +131,36 @@ $total_pages = ceil($total_data / $limit);
       <section class="category-bar" aria-label="Filter kategori">
         <div class="category-row">
           <span class="category-label">Kategori</span>
-          <a href="index.php" class="category-pill <?= $kategori == '' ? 'active' : ''; ?>" style="text-decoration:none;">Semua</a>
-          <a href="index.php?kategori=Pakaian" class="category-pill <?= $kategori == 'Pakaian' ? 'active' : ''; ?>" style="text-decoration:none;">Pakaian</a>
-          <a href="index.php?kategori=Sepatu" class="category-pill <?= $kategori == 'Sepatu' ? 'active' : ''; ?>" style="text-decoration:none;">Sepatu</a>
-          <a href="index.php?kategori=Aksesoris" class="category-pill <?= $kategori == 'Aksesoris' ? 'active' : ''; ?>" style="text-decoration:none;">Aksesoris</a>
+          <a href="<?= $link_semua; ?>" class="category-pill <?= $kategori == '' ? 'active' : ''; ?>" style="text-decoration:none;">Semua</a>
+          <a href="index.php?kategori=Pakaian<?= $sort_query; ?>" class="category-pill <?= $kategori == 'Pakaian' ? 'active' : ''; ?>" style="text-decoration:none;">Pakaian</a>
+          <a href="index.php?kategori=Sepatu<?= $sort_query; ?>" class="category-pill <?= $kategori == 'Sepatu' ? 'active' : ''; ?>" style="text-decoration:none;">Sepatu</a>
+          <a href="index.php?kategori=Aksesoris<?= $sort_query; ?>" class="category-pill <?= $kategori == 'Aksesoris' ? 'active' : ''; ?>" style="text-decoration:none;">Aksesoris</a>
         </div>
       </section>
 
       <section class="catalog-section">
-        <div class="catalog-header">
+        <div class="catalog-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <h2>Katalog Produk</h2>
-          <span><?= $query_produk ? $query_produk->num_rows : 0; ?> produk tersedia</span>
+          
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <span><?= $total_data; ?> produk tersedia</span>
+
+            <form method="GET" action="index.php" style="margin: 0;">
+              <?php if ($kategori !== ''): ?>
+                <input type="hidden" name="kategori" value="<?= htmlspecialchars($kategori); ?>" />
+              <?php endif; ?>
+              <?php if ($cari !== ''): ?>
+                <input type="hidden" name="q" value="<?= htmlspecialchars($cari); ?>" />
+              <?php endif; ?>
+
+              <select name="sort" onchange="this.form.submit()" aria-label="Urutkan produk" style="padding: 6px 8px; border: none; background: transparent; color: inherit; font-size: 14px; font-weight: 600; cursor: pointer; outline: none;">
+                <option value="">Urutkan: Terbaru</option>
+                <option value="semua" <?= ($sort === 'semua') ? 'selected' : ''; ?>>Semua Produk</option>
+                <option value="termurah" <?= ($sort === 'termurah') ? 'selected' : ''; ?>>Harga: Terendah ke Tertinggi</option>
+                <option value="termahal" <?= ($sort === 'termahal') ? 'selected' : ''; ?>>Harga: Tertinggi ke Terendah</option>
+              </select>
+            </form>
+          </div>
         </div>
 
         <div class="product-grid">
@@ -155,17 +194,17 @@ $total_pages = ceil($total_data / $limit);
                 </div>
               </article>
             <?php endwhile; ?>
-         <?php else: ?>
+          <?php else: ?>
             <p>Produk tidak ditemukan.</p>
           <?php endif; ?>
-        </div> <!-- <-- PENUTUP product-grid -->
+        </div>
 
-        <!-- TEMPELKAN KODE PAGING DI SINI -->
         <?php if ($total_pages > 1): ?>
           <?php
             $query_params = [];
             if ($kategori !== '') $query_params['kategori'] = $kategori;
             if ($cari !== '')     $query_params['q'] = $cari;
+            if ($sort !== '')     $query_params['sort'] = $sort;
           ?>
           <div class="pagination-wrap">
             <?php if ($page > 1): ?>
